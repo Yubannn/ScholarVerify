@@ -1,0 +1,6 @@
+__pycache__/
+node_modules/
+local/
+*.local.html
+.env
+.DS_Store

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; connect-src blob: https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co"
+    />
+    <title>ScholarVerify · 摘要数值核验</title>
+    <link rel="stylesheet" href="ui.css" />
+  </head>
+  <body>
+    <header>
+      <nav class="wrap">
+        <div class="brand">
+          <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+            <rect width="40" height="40" rx="11" fill="#087364" />
+            <path
+              d="M9 12h9l4 4 8-8m-21 12h6l7 7 10-12m-23 13h6"
+              stroke="#fff"
+              stroke-width="3"
+              fill="none"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            /></svg
+          >ScholarVerify
+        </div>
+        <span class="version">v0.2</span> <span class="privacy">本机处理</span
+        ><button id="help" class="plain">核验说明</button>
+      </nav>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <div>
+          <h1>摘要数值核验</h1>
+          <p id="summary" aria-live="polite"></p>
+        </div>
+        <div class="actions">
+          <input type="file" id="files" hidden accept=".xml,.nxml,.pdf" multiple /><button id="load">
+            <span aria-hidden="true">＋</span> 导入 PDF / XML</button
+          ><button id="export" class="primary">导出结果 ↓</button>
+        </div>
+      </div>
+      <div id="notice" role="status"></div>
+      <div class="tools">
+        <select id="paper" aria-label="按论文筛选"></select>
+        <div id="filters" role="group" aria-label="按系统判定筛选"></div>
+      </div>
+      <section class="workspace">
+        <aside>
+          <div class="search">
+            <input
+              id="search"
+              type="search"
+              placeholder="搜索数字、编号或原文"
+              aria-label="搜索数字、编号或原文"
+            />
+          </div>
+          <div class="tray">
+            <strong id="found"></strong><button id="todo" aria-pressed="false">只看未标注</button>
+          </div>
+          <div id="list"></div>
+        </aside>
+        <article id="detail"></article>
+      </section>
+      <footer>
+        研究原型 · 结果仅供人工复核 <span>支持文本型 PDF 和 JATS XML · 可多选文件</span>
+      </footer>
+    </main>
+    <dialog id="modal">
+      <div class="dialogTitle">
+        <h2 id="modalTitle"></h2>
+        <button id="close" aria-label="关闭">×</button>
+      </div>
+      <div id="modalBody"></div>
+    </dialog>
+    <script src="engine.js"></script>
+    <script src="assets.js"></script>
+    <script src="pdf-reader.js"></script>
+    <script src="semantic.js"></script>
+    <script src="demo.js"></script>
+    <script src="ui.js"></script>
+  </body>
+</html>
