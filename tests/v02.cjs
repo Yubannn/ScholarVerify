@@ -46,7 +46,7 @@ const address =
     assert.match(await page.innerText('#modalBody'), /第 2 页/);
     await page.click('#close');
     await page.click('#analyze');
-    await page.waitForFunction(() => !selected.loading, null, { timeout: 160000 });
+    await page.waitForFunction(() => !selected.loading, null, { timeout: 600000 });
     const result = await page.evaluate(() => ({
       err: selected.error,
       ai: selected.ai,

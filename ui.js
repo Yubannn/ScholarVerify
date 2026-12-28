@@ -251,7 +251,12 @@ function preview(d, a) {
   );
 }
 function semanticView(a) {
-  if (a.loading) return '<strong>正在本机分析…</strong>　<small>首次加载模型可能需要几分钟</small>';
+  if (a.loading)
+    return (
+      '<strong>正在本机分析…</strong>　<small id="aiProgress">' +
+      (globalThis.offlineAssets ? '正在加载本地模型' : '首次加载约 35 MB') +
+      '</small>'
+    );
   if (!a.ai)
     return (
       '<div class="between"><button id="analyze">AI 语义分析</button><small>' +
@@ -287,11 +292,19 @@ async function analyzeClaim(a) {
   if (a.loading) return;
   a.loading = true;
   $('semantic').innerHTML = semanticView(a);
+  const timer = globalThis.offlineAssets
+    ? null
+    : setInterval(() => {
+        const label = $('aiProgress');
+        if (selected === a && label)
+          label.textContent = '已读取 ' + Assets.aiMB() + ' MB · 总计约 35 MB';
+      }, 500);
   try {
     a.ai = await Semantic.rank(a);
   } catch (e) {
     a.error = e.message;
   } finally {
+    clearInterval(timer);
     a.loading = false;
     if (selected === a) $('semantic').innerHTML = semanticView(a);
   }

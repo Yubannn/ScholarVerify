@@ -33,6 +33,58 @@ const Assets = (() => {
   ]
 };
   const pending = new Map();
+  const received = new Map();
+  function aiMB() {
+    const keys = ['ort', 'module', 'wasm', 'vocab', 'model'];
+    return (keys.reduce((sum, k) => sum + (received.get(k) || 0), 0) / 1000000).toFixed(1);
+  }
+  async function download(key, url) {
+    const controller = new AbortController();
+    let timer;
+    const reset = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => controller.abort(), 120000);
+    };
+    received.set(key, 0);
+    reset();
+    try {
+      const response = await fetch(url, {
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        signal: controller.signal,
+      });
+      if (!response.ok) throw Error('HTTP ' + response.status);
+      const reader = response.body.getReader();
+      const chunks = [];
+      let size = 0;
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        if (!value.length) continue;
+        reset();
+        size += value.length;
+        if (size > 32_000_000) {
+          controller.abort();
+          throw Error('资源大小异常');
+        }
+        chunks.push(value);
+        received.set(key, size);
+      }
+      const bytes = new Uint8Array(size);
+      let offset = 0;
+      for (const chunk of chunks) {
+        bytes.set(chunk, offset);
+        offset += chunk.length;
+      }
+      return bytes;
+    } catch (err) {
+      received.delete(key);
+      if (err.name === 'AbortError') throw Error('下载已连续两分钟没有响应');
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
   async function read(key) {
     const [url, expected] = manifest[key];
     let bytes;
@@ -42,13 +94,7 @@ const Assets = (() => {
         ? Uint8Array.fromBase64(encoded)
         : Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
     } else {
-      const response = await fetch(url, {
-        credentials: 'omit',
-        referrerPolicy: 'no-referrer',
-        signal: AbortSignal.timeout(120000),
-      });
-      if (!response.ok) throw Error('HTTP ' + response.status);
-      bytes = new Uint8Array(await response.arrayBuffer());
+      bytes = await download(key, url);
     }
     const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
     if (Array.from(hash, (n) => n.toString(16).padStart(2, '0')).join('') !== expected)
@@ -69,5 +115,5 @@ const Assets = (() => {
   function js(bytes) {
     return URL.createObjectURL(new Blob([bytes], { type: 'text/javascript' }));
   }
-  return { get, js };
+  return { get, js, aiMB };
 })();
