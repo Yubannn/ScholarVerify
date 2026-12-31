@@ -2,13 +2,13 @@
 
 **Do the percentages in a paper’s abstract match its tables?** ScholarVerify finds candidate evidence in PDF and JATS XML papers, recomputes percentages, and ranks passages with a local English language model. The interface is in Chinese. Your paper stays in the browser.
 
-[Open the demo · 在线试用](https://yubannn.github.io/ScholarVerify/) · [Download a simulated PDF · 下载模拟论文](https://yubannn.github.io/ScholarVerify/examples/survey.pdf) · [Source ZIP · 源码](https://github.com/Yubannn/ScholarVerify/archive/refs/heads/main.zip)
+[Open the demo · 在线试用](https://yubannn.github.io/ScholarVerify/) · [Blind review · 独立盲标](https://yubannn.github.io/ScholarVerify/study.html) · [Sample PDF · 模拟论文](https://yubannn.github.io/ScholarVerify/examples/survey.pdf) · [Source ZIP · 源码](https://github.com/Yubannn/ScholarVerify/archive/refs/heads/main.zip)
 
 ## Blind review and benchmarking · 独立盲标
 
 Open **study.html** directly for a clean review session. Each reviewer records evidence without seeing predictions. Save the JSON files separately, compare the two reviews and adjudicate disagreements before evaluating retrieval. The [evaluation guide](EVALUATION.md) defines the metrics and limitations.
 
-在本地打开 **study.html**。点击“新建论文批次”，选择 [模拟论文](examples/survey.pdf)，再用“恢复标注”载入 [示例参考答案](examples/survey-labels.json)。展开底部评测区，运行规则与 AI 对比。该示例仅用于软件测试。
+打开[独立盲标页](https://yubannn.github.io/ScholarVerify/study.html)或本地的 **study.html**。点击“新建论文批次”，选择[模拟论文](https://github.com/Yubannn/ScholarVerify/releases/download/v0.3/survey.pdf)，再用“恢复标注”载入[示例参考答案](https://github.com/Yubannn/ScholarVerify/releases/download/v0.3/survey-labels.json)。展开底部评测区，运行规则与 AI 对比。该示例仅用于软件测试。
 
 ## Try it in a minute
 
