@@ -1,0 +1,40 @@
+{
+  "schema": "scholarverify/0.3",
+  "type": "annotations",
+  "corpus": "934e9ee11658c837028d258106b9da958961b35d8af55f9c0402930d5c77b561",
+  "reviewer": "A",
+  "items": [
+    {
+      "id": "U01-01",
+      "pmcid": "",
+      "abstract_pct": "60",
+      "occurrence": 1,
+      "eligible": "yes",
+      "decision": "supported",
+      "metric": "Cycling",
+      "group": "Students",
+      "time": "",
+      "numerator": "60",
+      "denominator": "100",
+      "operation": "direct",
+      "evidence": "T1R2|P4",
+      "notes": ""
+    },
+    {
+      "id": "U01-02",
+      "pmcid": "",
+      "abstract_pct": "25",
+      "occurrence": 2,
+      "eligible": "yes",
+      "decision": "conflict",
+      "metric": "Daily reading",
+      "group": "Students",
+      "time": "",
+      "numerator": "30",
+      "denominator": "100",
+      "operation": "direct",
+      "evidence": "T1R3|P5",
+      "notes": ""
+    }
+  ]
+}

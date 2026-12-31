@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; connect-src blob: https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co"
+    />
+    <title>ScholarVerify · 独立盲标与评测</title>
+    <link rel="stylesheet" href="ui.css" />
+  </head>
+  <body class="lab">
+    <header>
+      <nav class="wrap">
+        <div class="brand"><span class="labIcon">✓</span>ScholarVerify</div>
+        <span class="version">v0.3</span><span class="privacy">本机处理</span
+        ><button id="guide" class="plain">标注指南</button>
+      </nav>
+    </header>
+    <main class="wrap" id="lab">
+      <div class="heading">
+        <div>
+          <h1>独立盲标</h1>
+          <p id="batch"></p>
+        </div>
+        <div class="actions">
+          <label
+            >标注人
+            <select id="reviewer">
+              <option>A</option>
+              <option>B</option>
+              <option value="C">C · 仲裁</option>
+            </select></label
+          >
+          <button id="new">新建论文批次</button
+          ><input hidden type="file" multiple accept=".pdf,.xml,.nxml" id="papers" />
+          <button id="resume">恢复标注</button
+          ><input type="file" hidden accept=".json" id="checkpoint" />
+          <button id="save" class="primary">保存进度 ↓</button>
+        </div>
+      </div>
+      <div id="note" role="status" aria-live="polite"></div>
+      <div id="work">
+        <div class="labbar">
+          <div><b id="done"></b><progress id="progress" value="0" max="1"></progress></div>
+          <div class="actions">
+            <button id="prev">上一条</button
+            ><select id="jump" aria-label="选择条目"></select
+            ><button id="next">下一条</button><button id="todoNext">下个未完成</button>
+          </div>
+        </div>
+        <div class="labgrid">
+          <article>
+            <div class="between">
+              <strong id="code" class="ref"></strong
+              ><a id="source" target="_blank" rel="noopener noreferrer">PMC 原文 ↗</a>
+            </div>
+            <h2 id="title"></h2>
+            <p class="quote" id="quote"></p>
+            <div class="labtabs" id="tabs"></div>
+            <div id="original"></div>
+          </article>
+          <article class="sheet">
+            <div class="between">
+              <h2>人工记录</h2>
+              <small id="valid"></small>
+            </div>
+            <div class="fieldgrid" id="fields"></div>
+            <p class="muted">点击左侧行号或段落编号选取证据。用 + 连接必需位置，用 | 分隔等价答案。</p>
+            <div class="actions">
+              <button id="alternative">添加等价答案</button
+              ><button id="advance" class="primary">完成并继续 →</button>
+            </div>
+          </article>
+        </div>
+        <details class="panel" id="studyTools">
+          <summary>完成标注后 · 双人一致性与检索评测</summary>
+          <p>
+            两位标注人分别保存原始 JSON，再导入另一份文件比对。请先完成分歧仲裁并保存 C
+            版，再将其用于正式评测。单人结果只用于试跑。
+          </p>
+          <div class="actions">
+            <button id="compare">比对另一份标注</button
+            ><input type="file" hidden id="peer" accept=".json" />
+            <button id="evaluate" class="primary">运行规则与 AI 对比</button
+            ><button id="report" hidden>下载报告 ↓</button>
+          </div>
+          <div id="busy" role="status"></div>
+          <div id="results"></div>
+        </details>
+      </div>
+      <footer>
+        请在关闭前保存进度。导出文件含人工记录，请妥善保管。<span
+          >本页不显示机器建议，评测须单独启动</span
+        >
+      </footer>
+    </main>
+    <dialog id="help">
+      <div class="dialogTitle">
+        <h2>标注指南</h2>
+        <button id="close">关闭</button>
+      </div>
+      <div id="modalBody">
+        <h3>1　先独立阅读</h3>
+        <p>
+          分别使用 A、B
+          代号，在各自设备打开相同批次。先读完整摘要，再按指标、目标人群与时间窗找原始数据。不要先查看核验页、对方结果或机器预测。漏提项另行登记，本页只评测已提取条目。
+        </p>
+        <h3>2　判定适用性</h3>
+        <p>
+          简单人数比例选“适用”。置信水平、效应量、加权比例等选“不适用”和“范围外”，写明理由。范围不明选“范围待定”和“暂不确定”。无法确认时不要反推人数，复算方式选“未复算”。
+        </p>
+        <h3>3　记录最小证据集合</h3>
+        <p>
+          P2 代表第 2 个正文段落，T1R3 代表第 1 张表的第 3
+          行。按显示顺序编号。若组标题给出分母，请同时选取组标题和所需数据行。补集或合计应选中全部必需行。正文或另一张表也能单独支持时，使用“添加等价答案”。列、脚注和特殊情形写入备注。
+        </p>
+        <h3>4　核对原始计数</h3>
+        <p>
+          同一口径下人数能复现报告值时选“有依据”。只有确认口径一致且无合理解释时才选“数值冲突”。舍入边界、类别重叠或证据不足可选“暂不确定”。
+        </p>
+        <h3>5　保存和恢复</h3>
+        <p>
+          “保存进度”下载
+          JSON，可中途保存。导入自选论文时请一次选择整批，系统按文件名排序。下次在相同版本重新加载相同批次，再点“恢复标注”。先保留
+          A、B 原件，再从其中一份切换为 C 进行仲裁。报告中行集合命中不能证明语义或分母正确。
+        </p>
+      </div>
+    </dialog>
+    <script src="engine.js"></script>
+    <script src="assets.js"></script>
+    <script src="pdf-reader.js"></script>
+    <script src="semantic.js"></script>
+    <script src="demo.js"></script>
+    <script src="benchmark.js"></script>
+    <script src="study.js"></script>
+  </body>
+</html>

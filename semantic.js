@@ -94,7 +94,8 @@ const Semantic = (() => {
     const doc = a.doc,
       set = new Map();
     const add = (c) => {
-      if (c.text && !set.has(c.ref)) set.set(c.ref, c);
+      const key = c.paragraph ? 'P' + c.paragraph : c.ti + ':' + (c.rows || [c.ri]).join(',');
+      if (c.text && !set.has(key)) set.set(key, c);
     };
     function row(ti, ri, group) {
       const t = doc.tables[ti],
@@ -123,6 +124,7 @@ const Semantic = (() => {
         add({
           ti: e.ti,
           ri: e.start,
+          rows: [e.start, ...e.rows],
           ref: doc.tables[e.ti].title + ' · 分组 ' + e.start,
           text:
             e.group +
@@ -130,7 +132,11 @@ const Semantic = (() => {
             e.rows.map((i) => doc.tables[e.ti].rows[i - 1].cells.join(' ')).join(' · '),
           page: doc.tables[e.ti].page,
         });
-      else add(row(e.ti, e.targetRow, e.group));
+      else {
+        const c = row(e.ti, e.targetRow, e.group);
+        c.rows = e.start ? [e.start, ...e.rows] : e.rows;
+        add(c);
+      }
     }
     const pool = [];
     doc.tables.forEach((t, ti) => {
@@ -157,8 +163,7 @@ const Semantic = (() => {
     }
     return [...set.values()];
   }
-  async function rank(a) {
-    const pool = candidates(a);
+  async function rank(a, pool = candidates(a)) {
     if (!pool.length) throw Error('没有可比较的正文或表格。请检查文件解析结果。');
     const focus = a.before.slice(-135) + a.raw + a.after.slice(0, 160);
     const [query, ...embeddings] = await vectors([focus, ...pool.map((c) => c.text.slice(0, 550))]);

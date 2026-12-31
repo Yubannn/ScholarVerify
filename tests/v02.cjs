@@ -22,7 +22,7 @@ const address =
       console.warn('Request failed', new URL(r.url()).hostname, r.failure()?.errorText),
     );
     await page.goto(address);
-    assert.equal(await page.locator('.version').innerText(), 'v0.2');
+    assert.equal(await page.locator('.version').innerText(), 'v0.3');
     await page.setInputFiles('#files', path.join(root, 'examples/survey.pdf'));
     await page.waitForFunction(
       () => document.querySelector('#notice').innerText.startsWith('已添加'),

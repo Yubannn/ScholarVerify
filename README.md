@@ -1,8 +1,14 @@
-# ScholarVerify · v0.2
+# ScholarVerify · v0.3
 
 **Do the percentages in a paper’s abstract match its tables?** ScholarVerify finds candidate evidence in PDF and JATS XML papers, recomputes percentages, and ranks passages with a local English language model. The interface is in Chinese. Your paper stays in the browser.
 
 [Open the demo · 在线试用](https://yubannn.github.io/ScholarVerify/) · [Download a simulated PDF · 下载模拟论文](https://yubannn.github.io/ScholarVerify/examples/survey.pdf) · [Source ZIP · 源码](https://github.com/Yubannn/ScholarVerify/archive/refs/heads/main.zip)
+
+## Blind review and benchmarking · 独立盲标
+
+Open **study.html** directly for a clean review session. Each reviewer records evidence without seeing predictions. Save the JSON files separately, compare the two reviews and adjudicate disagreements before evaluating retrieval. The [evaluation guide](EVALUATION.md) defines the metrics and limitations.
+
+在本地打开 **study.html**。点击“新建论文批次”，选择 [模拟论文](examples/survey.pdf)，再用“恢复标注”载入 [示例参考答案](examples/survey-labels.json)。展开底部评测区，运行规则与 AI 对比。该示例仅用于软件测试。
 
 ## Try it in a minute
 
@@ -37,7 +43,7 @@ To use the app locally, extract the source ZIP and open **index.html**. For a si
 python build.py
 ~~~
 
-Open **local/ScholarVerify-offline.html**. This build includes the model, PDF parser and synthetic demo. It needs no network for import or inference. The optional private research corpus and its calibration checks are excluded from the repository.
+Open **local/ScholarVerify-offline.html** for assisted review or **local/ScholarVerify-offline-blind.html** for independent annotation. Each file includes the model, PDF parser and synthetic demo. It needs no network for import or inference. The optional private research corpus and its calibration checks are excluded from the repository.
 
 ## Browser tests
 
@@ -48,6 +54,7 @@ npm install --no-save --no-package-lock playwright-core@1.66.1
 node tests/browser.cjs
 python build.py
 node tests/v02.cjs
+node tests/study.cjs
 ~~~
 
 The tests cover arithmetic, invalid input, two-column reading order, table reconstruction, actual model inference, evidence links, mobile layout and export. They do not estimate performance on unseen papers.

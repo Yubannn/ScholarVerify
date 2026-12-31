@@ -274,7 +274,9 @@ function semanticView(a) {
       .map(
         (r) =>
           '<div class="similar"><button class="link" ' +
-          (r.paragraph ? 'data-para="' + r.paragraph + '"' : 'data-hit="' + r.ti + ',' + r.ri + '"') +
+          (r.paragraph
+            ? 'data-para="' + r.paragraph + '"'
+            : 'data-hit="' + r.ti + ',' + (r.rows || [r.ri]).join(',') + '"') +
           '>' +
           esc(r.ref + pageLabel(r.page)) +
           ' ↗</button>　<b>' +
@@ -503,8 +505,8 @@ $('detail').onclick = (event) => {
     } else showTable(d.tables[e.ti], [e.start, ...e.rows]);
   }
   if (b.dataset.hit) {
-    const [ti, row] = b.dataset.hit.split(',').map(Number);
-    showTable(d.tables[ti], [row]);
+    const [ti, ...rows] = b.dataset.hit.split(',').map(Number);
+    showTable(d.tables[ti], rows);
   }
   if (b.id === 'abstract')
     modal(
@@ -627,7 +629,13 @@ function output() {
       pdf_warning: d.warning,
       semantic_model: a.ai?.model,
       semantic_candidates: a.ai?.size,
-      semantic_top3: a.ai?.rows.map(({ ref, page, text, score }) => ({ ref, page, text, score })),
+      semantic_top3: a.ai?.rows.map(({ ref, page, text, score, rows }) => ({
+        ref,
+        page,
+        text,
+        score,
+        rows,
+      })),
       occurrence: a.order,
       context: a.context,
       abstract_n: a.n,

@@ -54,23 +54,36 @@ def pilot():
     return "const sampleFiles=" + json.dumps(files) + ";"
 
 
-html = (root / "index.html").read_text(encoding="utf-8")
-html = re.sub(r'connect-src [^"]+', 'connect-src blob:', html)
-css = (root / "ui.css").read_text(encoding="utf-8")
-html, count = re.subn(r'<link rel="stylesheet" href="ui\.css"\s*/?>', lambda _: '<style>'+css+'</style>', html)
-if count != 1:
-    raise ValueError("Expected one stylesheet in index.html")
-for name in ["engine.js", "assets.js", "pdf-reader.js", "semantic.js", "demo.js", "ui.js"]:
-    js = (root / name).read_text(encoding="utf-8")
-    if name == "demo.js" and args.pilot:
-        js = pilot()
-    if name == "assets.js":
-        js = dependencies() + js
-    assert "</script" not in js.lower()
-    tag = f'<script src="{name}"></script>'
-    if html.count(tag) != 1:
-        raise ValueError(f"Missing or duplicate script reference: {name}")
-    html = html.replace(tag, '<script>'+js+'</script>')
-out = local / ("ScholarVerify.html" if args.pilot else "ScholarVerify-offline.html")
-out.write_text(html, encoding="utf-8")
-print("Built", out.name)
+def bundle(study, deps):
+    base = "ScholarVerify" if args.pilot else "ScholarVerify-offline"
+    blind = base + "-blind.html"
+    page = "study.html" if study else "index.html"
+    html = (root / page).read_text(encoding="utf-8")
+    html = html.replace('href="study.html"', f'href="{blind}"')
+    html = re.sub(r'connect-src [^"]+', 'connect-src blob:', html)
+    css = (root / "ui.css").read_text(encoding="utf-8")
+    html, count = re.subn(r'<link rel="stylesheet" href="ui\.css"\s*/?>',
+                          lambda _: '<style>'+css+'</style>', html)
+    if count != 1:
+        raise ValueError("Expected one stylesheet in " + page)
+    scripts = ["engine.js", "assets.js", "pdf-reader.js", "semantic.js", "demo.js"]
+    scripts.extend(["benchmark.js", "study.js"] if study else ["ui.js"])
+    for name in scripts:
+        js = (root / name).read_text(encoding="utf-8")
+        if name == "demo.js" and args.pilot:
+            js = pilot()
+        if name == "assets.js":
+            js = deps + js
+        assert "</script" not in js.lower()
+        tag = f'<script src="{name}"></script>'
+        if html.count(tag) != 1:
+            raise ValueError(f"Missing or duplicate script reference: {name}")
+        html = html.replace(tag, '<script>'+js+'</script>')
+    out = local / (blind if study else base + ".html")
+    out.write_text(html, encoding="utf-8")
+    print("Built", out.name)
+
+
+assets = dependencies()
+for is_study in (True, False):
+    bundle(is_study, assets)
